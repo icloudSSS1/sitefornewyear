@@ -1,0 +1,1929 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>С Новым годом, моя Алиночка!</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+    <style>
+        /* Базовые переменные и типографика */
+        :root {
+            --bg-midnight: #0b0e14;
+            --text-cream: #f4f1ea;
+            --text-muted: rgba(244, 241, 234, 0.65);
+            --accent-gold: #e6c785;
+            --border-subtle: rgba(255, 255, 255, 0.14);
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100vh;
+            background-color: var(--bg-midnight);
+            color: var(--text-cream);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
+        }
+
+        .font-editorial {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        /* Деликатная матовая текстура фона без ярких градиентов */
+        .matte-overlay {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 1;
+            background: radial-gradient(circle at 50% 35%, rgba(28, 36, 44, 0.38) 0%, rgba(12, 15, 18, 0.92) 75%);
+        }
+
+        /* Холст со снегом */
+        #snow-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 2;
+        }
+
+        /* Плавное появление элементов при загрузке */
+        @keyframes fadeUp {
+            0% {
+                opacity: 0;
+                transform: translateY(14px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-1 {
+            animation: fadeUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            opacity: 0;
+        }
+
+        .animate-fade-2 {
+            animation: fadeUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.25s forwards;
+            opacity: 0;
+        }
+
+        .animate-fade-3 {
+            animation: fadeUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+            opacity: 0;
+        }
+
+        /* Мягкое дыхание золотых огоньков на венке */
+        @keyframes lightBreathe {
+            0%, 100% {
+                opacity: 0.45;
+                transform: scale(0.92);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.08);
+            }
+        }
+
+        .wreath-light {
+            transform-box: fill-box;
+            transform-origin: center;
+            animation: lightBreathe 4.2s ease-in-out infinite;
+        }
+
+        .wreath-light-delay-1 { animation-delay: 0.8s; }
+        .wreath-light-delay-2 { animation-delay: 1.7s; }
+        .wreath-light-delay-3 { animation-delay: 2.6s; }
+        .wreath-light-delay-4 { animation-delay: 3.4s; }
+
+        /* Минималистичная кнопка */
+        .btn-minimal {
+            border: 1px solid var(--border-subtle);
+            background-color: rgba(244, 241, 234, 0.03);
+            color: var(--text-cream);
+            border-radius: 8px;
+            transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .btn-minimal:hover {
+            border-color: rgba(230, 199, 133, 0.6);
+            background-color: rgba(230, 199, 133, 0.08);
+            color: #fbf7ee;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        }
+
+        .btn-minimal:active {
+            transform: translateY(0);
+        }
+
+        /* Переходы между страницами */
+        .page-section {
+            transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .page-hidden {
+            opacity: 0;
+            transform: translateY(10px);
+            pointer-events: none;
+            position: absolute;
+            visibility: hidden;
+        }
+
+        .page-visible {
+            opacity: 1;
+            transform: translateY(0);
+            pointer-events: auto;
+            position: relative;
+            visibility: visible;
+        }
+
+        /* Карточки-воспоминания на второй странице */
+        .memory-card {
+            position: relative;
+            border-radius: 10px;
+            padding: 6px;
+            background: rgba(244, 241, 234, 0.055);
+            border: 1px solid rgba(244, 241, 234, 0.16);
+            box-shadow:
+                0 14px 36px rgba(0, 0, 0, 0.55),
+                0 0 22px rgba(230, 199, 133, 0.06);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(18px) rotate(var(--rot, 0deg)) scale(0.95);
+            transition:
+                transform 0.5s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 0.4s ease,
+                border-color 0.4s ease,
+                opacity 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform, opacity;
+        }
+
+        /* Состояние после появления (staggered) */
+        .memory-card.is-revealed {
+            opacity: 1;
+            transform: translateY(0) rotate(var(--rot, 0deg)) scale(1);
+        }
+
+        .memory-card:hover {
+            z-index: 35 !important;
+            border-color: rgba(230, 199, 133, 0.55);
+            box-shadow:
+                0 22px 48px rgba(0, 0, 0, 0.72),
+                0 0 32px rgba(230, 199, 133, 0.18);
+            transform: translateY(-4px) rotate(0deg) scale(1.07);
+        }
+
+        .memory-card img {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 6px;
+            background-color: #15191e;
+        }
+
+        /* Мягкое тёмное свечение под центральной надписью */
+        .center-caption-glow {
+            background: radial-gradient(
+                ellipse at center,
+                rgba(12, 15, 18, 0.9) 0%,
+                rgba(12, 15, 18, 0.68) 55%,
+                rgba(12, 15, 18, 0) 100%
+            );
+        }
+
+        /* Расположение карточек на десктопе — свободно по всей странице вокруг центра */
+        @media (min-width: 1024px) {
+            .memories-stage {
+                position: relative;
+                width: 100%;
+                min-height: 100vh;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+            }
+
+            .memories-scatter {
+                position: absolute;
+                inset: 0;
+                pointer-events: none;
+            }
+
+            .memories-scatter .memory-card {
+                position: absolute;
+                pointer-events: auto;
+            }
+
+            .card-1 { top: 4.5%; left: 3%; width: clamp(185px, 19vw, 275px); --rot: -5deg; z-index: 12; }
+            .card-2 { top: 3.5%; left: 36.5%; width: clamp(220px, 26vw, 355px); --rot: 2deg; z-index: 11; }
+            .card-3 { top: 4%; right: 3.5%; width: clamp(145px, 14.5vw, 210px); --rot: 5deg; z-index: 13; }
+            .card-4 { top: 36%; left: 2.2%; width: clamp(135px, 13.5vw, 190px); --rot: 4deg; z-index: 14; }
+            .card-5 { top: 37%; right: 2.2%; width: clamp(135px, 13.5vw, 190px); --rot: -4deg; z-index: 14; }
+            .card-6 { bottom: 4.5%; left: 3.5%; width: clamp(190px, 20vw, 285px); --rot: 3.5deg; z-index: 12; }
+            .card-7 { bottom: 4%; left: 36.5%; width: clamp(210px, 25vw, 340px); --rot: -2.2deg; z-index: 11; }
+            .card-8 { bottom: 4.5%; right: 3%; width: clamp(195px, 20.5vw, 290px); --rot: -4.5deg; z-index: 13; }
+        }
+
+        /* Адаптивный коллаж для мобильных и планшетов */
+        @media (max-width: 1023px) {
+            .memories-stage {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                width: 100%;
+                padding: 3rem 1rem 3.5rem;
+                gap: 2rem;
+            }
+
+            .memories-scatter {
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 1rem;
+                width: 100%;
+                max-width: 640px;
+                align-items: center;
+            }
+
+            .card-1 { --rot: -2.2deg; }
+            .card-2 { grid-column: span 2; --rot: 1deg; }
+            .card-3 { --rot: 2deg; }
+            .card-4 { --rot: -1.8deg; }
+            .card-5 { --rot: 2.2deg; }
+            .card-6 { --rot: -1.5deg; }
+            .card-7 { grid-column: span 2; --rot: -1deg; }
+            .card-8 { grid-column: span 2; --rot: 1.2deg; }
+        }
+
+        /* Полноэкранный лайтбокс */
+        .lightbox-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(8, 10, 13, 0.9);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1.5rem;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+
+        .lightbox-overlay.is-open {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .lightbox-image {
+            max-width: 92vw;
+            max-height: 86vh;
+            object-fit: contain;
+            border-radius: 10px;
+            border: 1px solid rgba(244, 241, 234, 0.18);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.8);
+            transform: scale(0.95);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .lightbox-overlay.is-open .lightbox-image {
+            transform: scale(1);
+        }
+
+        .lightbox-svg-wrap {
+            width: min(82vw, 380px);
+            padding: 1.5rem 1.25rem 1.25rem;
+            border-radius: 10px;
+            background: #111620;
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            box-shadow: 0 24px 64px rgba(0, 0, 0, 0.85), 0 0 36px rgba(230, 199, 133, 0.12);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.85rem;
+            transform: scale(0.94);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .lightbox-overlay.is-open .lightbox-svg-wrap {
+            transform: scale(1);
+        }
+
+        .lightbox-svg-wrap svg {
+            width: 100%;
+            height: auto;
+            max-height: 60vh;
+            display: block;
+        }
+
+        .lightbox-gift-frame {
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            background: #141821;
+        }
+
+        .lightbox-svg-caption {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 1.35rem;
+            color: #f4f1ea;
+            letter-spacing: 0.03em;
+            text-align: center;
+        }
+
+        /* ---------------------------------------------------------
+           СТРАНИЦА 3: РУЛЕТКА ПОДАРКОВ И ВИТРИНА 4 ПОДАРКОВ
+        --------------------------------------------------------- */
+        :root {
+            --slot-w: clamp(98px, 27vw, 168px);
+            --slot-h: clamp(128px, 34vw, 200px);
+            --slot-gap: clamp(8px, 2vw, 14px);
+        }
+
+        .roulette-stage {
+            position: relative;
+            width: 100%;
+            max-width: 820px;
+            margin: 0 auto;
+            padding: 2.25rem 1rem 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+        }
+
+        .roulette-viewport {
+            position: relative;
+            width: calc(var(--slot-w) * 3 + var(--slot-gap) * 2 + 24px);
+            max-width: 100%;
+            height: calc(var(--slot-h) + 28px);
+            overflow: hidden;
+            border-radius: 10px;
+            background: rgba(13, 17, 24, 0.82);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, 0.65);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            transition: opacity 0.45s ease, transform 0.45s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+        }
+
+        .roulette-viewport::before,
+        .roulette-viewport::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            width: 44px;
+            z-index: 15;
+            pointer-events: none;
+        }
+
+        .roulette-viewport::before {
+            left: 0;
+            background: linear-gradient(90deg, rgba(11, 14, 20, 0.96) 0%, rgba(11, 14, 20, 0) 100%);
+        }
+
+        .roulette-viewport::after {
+            right: 0;
+            background: linear-gradient(270deg, rgba(11, 14, 20, 0.96) 0%, rgba(11, 14, 20, 0) 100%);
+        }
+
+        .roulette-pointer {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: 50%;
+            width: 2px;
+            transform: translateX(-50%);
+            z-index: 20;
+            pointer-events: none;
+            background: rgba(230, 199, 133, 0.85);
+            box-shadow: 0 0 10px rgba(230, 199, 133, 0.45);
+        }
+
+        .roulette-pointer::before,
+        .roulette-pointer::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 7px solid transparent;
+            border-right: 7px solid transparent;
+        }
+
+        .roulette-pointer::before {
+            top: 0;
+            border-top: 9px solid #e6c785;
+        }
+
+        .roulette-pointer::after {
+            bottom: 0;
+            border-bottom: 9px solid #e6c785;
+        }
+
+        .roulette-track {
+            display: flex;
+            align-items: center;
+            gap: var(--slot-gap);
+            will-change: transform;
+            padding: 0;
+        }
+
+        .roulette-card {
+            flex: 0 0 var(--slot-w);
+            width: var(--slot-w);
+            height: var(--slot-h);
+            border-radius: 8px;
+            background: #141923;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: border-color 0.4s ease, box-shadow 0.4s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .roulette-card.is-winner {
+            border-color: rgba(230, 199, 133, 0.7);
+            box-shadow: 0 0 24px rgba(230, 199, 133, 0.22);
+            transform: scale(1.03);
+        }
+
+        .roulette-emoji {
+            font-size: clamp(2.6rem, 8.5vw, 4rem);
+            line-height: 1;
+            filter: drop-shadow(0 8px 16px rgba(0, 0, 0, 0.45));
+            user-select: none;
+        }
+
+        /* Чистый CSS-кроп реальных изображений без canvas */
+        .crop-box {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 1 / 1;
+            overflow: hidden;
+            border-radius: 6px;
+        }
+
+        .crop-box img {
+            position: absolute;
+            max-width: none !important;
+            max-height: none !important;
+            user-select: none;
+            -webkit-user-drag: none;
+        }
+
+        /* Мишка из 2757.jpg (правая верхняя часть, выше ценника 15 и Playerok) */
+        .crop-bear {
+            background-color: #1b222c;
+        }
+
+        .crop-bear img {
+            width: 285%;
+            height: auto;
+            left: -164%;
+            top: -9%;
+        }
+
+        /* Сердечко из 2757.jpg (левая верхняя часть, выше ценника 15) */
+        .crop-heart {
+            background-color: #1b222c;
+        }
+
+        .crop-heart img {
+            width: 278%;
+            height: auto;
+            left: -28%;
+            top: -8.5%;
+        }
+
+        /* 1. Благословение луны (2754.jpg) */
+        .crop-moon {
+            background-color: #11151d;
+        }
+
+        .crop-moon img {
+            position: static;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            object-position: 50% 50%;
+            display: block;
+        }
+
+        /* 2. Кольцо (2762.jpg, без ценника 100 и Playerok) */
+        .crop-ring {
+            background-color: #141414;
+        }
+
+        .crop-ring img {
+            width: 154%;
+            height: auto;
+            left: -24.7%;
+            top: -18.7%;
+        }
+
+        /* 3. Рамка Hello Kitty (2759.jpg, плотный кроп + чёткость + мягкая виньетка) */
+        .crop-hellokitty {
+            background-color: #090a0e;
+        }
+
+        .crop-hellokitty img {
+            width: 175%;
+            height: 175%;
+            left: -37.5%;
+            top: -45%;
+            object-fit: cover;
+            filter: contrast(1.16) saturate(1.15) brightness(1.04);
+        }
+
+        .crop-hellokitty::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            background: radial-gradient(
+                circle at 50% 50%,
+                rgba(9, 10, 14, 0) 44%,
+                rgba(9, 10, 14, 0.58) 76%,
+                rgba(9, 10, 14, 0.96) 100%
+            );
+        }
+
+        /* 4. Stardew Valley (Steam) — векторный блок */
+        .crop-stardew {
+            background: linear-gradient(160deg, #1b2838 0%, #0e1621 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .crop-stardew svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+
+        /* Витрина из 4 подарков (4 в ряд на ПК, 2x2 на мобильных) */
+        .gifts-showcase {
+            width: 100%;
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+            margin-top: 0.25rem;
+        }
+
+        @media (min-width: 768px) {
+            .gifts-showcase {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 14px;
+            }
+        }
+
+        .gift-showcase-card {
+            border-radius: 8px;
+            background: #121721;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 10px 10px 12px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            opacity: 0;
+            transform: translateY(16px) scale(0.92);
+            transition:
+                opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 0.55s cubic-bezier(0.22, 1, 0.36, 1),
+                border-color 0.4s ease,
+                box-shadow 0.45s ease;
+        }
+
+        .gift-showcase-card.is-revealed {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+            border-color: rgba(230, 199, 133, 0.36);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+        }
+
+        .gift-showcase-card.is-revealed:hover {
+            border-color: rgba(230, 199, 133, 0.78);
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .gift-showcase-card.is-celebrating {
+            border-color: rgba(244, 178, 194, 0.55);
+            box-shadow:
+                0 12px 32px rgba(0, 0, 0, 0.55),
+                0 0 26px rgba(230, 199, 133, 0.2),
+                0 0 18px rgba(244, 114, 182, 0.16);
+        }
+
+        .gift-card-title {
+            margin-top: 9px;
+            font-size: clamp(0.75rem, 2.4vw, 0.86rem);
+            line-height: 1.25;
+            color: #f4f1ea;
+            font-weight: 500;
+            letter-spacing: 0.02em;
+        }
+
+        .gift-card-sub {
+            margin-top: 2px;
+            font-size: 0.7rem;
+            letter-spacing: 0.08em;
+            color: rgba(230, 199, 133, 0.78);
+            text-transform: uppercase;
+        }
+
+        /* Глитч-эффекты, RGB-вспышка и дрожание */
+        @keyframes glitchShake {
+            0%, 100% { transform: translate(0, 0); filter: none; }
+            15% { transform: translate(-5px, 2px); filter: drop-shadow(-3px 0 rgba(239, 68, 68, 0.85)) drop-shadow(3px 0 rgba(56, 189, 248, 0.75)); }
+            30% { transform: translate(5px, -2px); filter: drop-shadow(4px 0 rgba(239, 68, 68, 0.9)) drop-shadow(-4px 0 rgba(56, 189, 248, 0.8)); }
+            45% { transform: translate(-4px, -1px); filter: drop-shadow(-2px 0 rgba(239, 68, 68, 0.7)) drop-shadow(2px 0 rgba(56, 189, 248, 0.6)); }
+            60% { transform: translate(4px, 2px); filter: drop-shadow(3px 0 rgba(239, 68, 68, 0.75)) drop-shadow(-3px 0 rgba(56, 189, 248, 0.65)); }
+            75% { transform: translate(-2px, 1px); filter: none; }
+        }
+
+        .is-glitching {
+            animation: glitchShake 0.44s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+            border-color: rgba(239, 68, 68, 0.65) !important;
+            box-shadow: 0 0 36px rgba(239, 68, 68, 0.28) !important;
+        }
+
+        @keyframes errorFlicker {
+            0%, 100% { opacity: 1; text-shadow: 0 0 14px rgba(239, 68, 68, 0.65), -2px 0 rgba(255, 80, 80, 0.7), 2px 0 rgba(56, 189, 248, 0.4); }
+            20% { opacity: 0.78; transform: translateX(-1px); }
+            22% { opacity: 1; transform: translateX(1px); }
+            57% { opacity: 0.5; transform: translateX(2px); }
+            59% { opacity: 1; transform: translateX(0); }
+        }
+
+        .status-banner {
+            min-height: 2.3rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.9rem;
+            transition: opacity 0.45s ease;
+        }
+
+        .status-error {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+            font-size: clamp(1.35rem, 4.5vw, 1.85rem);
+            font-weight: 700;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: #ef4444;
+            animation: errorFlicker 0.9s infinite;
+        }
+
+        .final-love-message {
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: clamp(1.65rem, 5vw, 2.5rem);
+            font-weight: 500;
+            line-height: 1.25;
+            color: #fbf7ee;
+            letter-spacing: 0.02em;
+            text-shadow: 0 0 28px rgba(244, 114, 182, 0.32), 0 0 18px rgba(230, 199, 133, 0.28);
+            animation: fadeUp 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Парящие сердечки и золотые искорки в финале */
+        #celebration-layer {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+            z-index: 4;
+            overflow: hidden;
+        }
+
+        @keyframes floatHeartUp {
+            0% {
+                opacity: 0;
+                transform: translateY(20px) translateX(0) scale(0.7);
+            }
+            15% {
+                opacity: 0.85;
+            }
+            85% {
+                opacity: 0.65;
+            }
+            100% {
+                opacity: 0;
+                transform: translateY(-105vh) translateX(var(--drift, 24px)) scale(1.15);
+            }
+        }
+
+        .floating-particle {
+            position: absolute;
+            bottom: -30px;
+            user-select: none;
+            will-change: transform, opacity;
+            animation: floatHeartUp var(--dur, 7s) linear forwards;
+        }
+
+        /* Кнопка акцентная (золотистый контур) */
+        .btn-accent {
+            border: 1px solid rgba(230, 199, 133, 0.55);
+            background-color: rgba(230, 199, 133, 0.11);
+            color: #fbf7ee;
+            border-radius: 8px;
+            transition: background-color 0.35s ease, border-color 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.35s ease;
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+        }
+
+        .btn-accent:hover:not(:disabled) {
+            border-color: rgba(230, 199, 133, 0.9);
+            background-color: rgba(230, 199, 133, 0.2);
+            transform: translateY(-2px);
+            box-shadow: 0 10px 28px rgba(230, 199, 133, 0.16);
+        }
+
+        .btn-accent:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center min-h-screen selection:bg-[#e6c785]/20 selection:text-[#f4f1ea]">
+
+    <!-- Матовая вуаль фона -->
+    <div class="matte-overlay" aria-hidden="true"></div>
+
+    <!-- Холст с падающим снегом -->
+    <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+    <!-- Слой для парящих сердечек и золотых искорок в финале -->
+    <div id="celebration-layer" aria-hidden="true"></div>
+
+    <!-- Основной контейнер -->
+    <main class="relative z-10 w-full flex items-center justify-center min-h-screen">
+
+        <!-- СТРАНИЦА 1 -->
+        <section id="page-1" class="page-section page-visible w-full max-w-2xl mx-auto px-6 py-12 flex flex-col items-center text-center">
+
+            <!-- Новогодний венок (Inline SVG) -->
+            <div class="animate-fade-1 mb-7 sm:mb-9 w-48 h-48 sm:w-56 sm:h-56 flex items-center justify-center">
+                <svg id="wreath-svg" viewBox="0 0 240 240" class="w-full h-full drop-shadow-[0_12px_28px_rgba(0,0,0,0.55)]" role="img" aria-label="Новогодний венок">
+                    <defs>
+                        <!-- Мягкое свечение для золотых огоньков -->
+                        <radialGradient id="goldGlow" cx="50%" cy="50%" r="50%">
+                            <stop offset="0%" stop-color="#fff5d6" stop-opacity="1" />
+                            <stop offset="40%" stop-color="#e6c785" stop-opacity="0.7" />
+                            <stop offset="100%" stop-color="#e6c785" stop-opacity="0" />
+                        </radialGradient>
+
+                        <!-- Градиент для тёмно-красной ленты -->
+                        <linearGradient id="ribbonMain" x1="0%" y1="0%" x2="100%" y2="100%">
+                            <stop offset="0%" stop-color="#9e242e" />
+                            <stop offset="55%" stop-color="#7c1821" />
+                            <stop offset="100%" stop-color="#560f16" />
+                        </linearGradient>
+
+                        <linearGradient id="ribbonDark" x1="0%" y1="0%" x2="0%" y2="100%">
+                            <stop offset="0%" stop-color="#69121a" />
+                            <stop offset="100%" stop-color="#420a0f" />
+                        </linearGradient>
+
+                        <!-- Шаблон хвойной веточки (тёмный базовый слой) -->
+                        <g id="pine-sprig-dark">
+                            <path d="M0,0 C-5,-12 -14,-22 -22,-28 C-14,-26 -6,-18 -2,-8 C-4,-20 -9,-32 -14,-40 C-7,-34 -1,-22 1,-10 C3,-22 10,-33 17,-39 C12,-30 7,-19 4,-8 C10,-16 18,-23 26,-26 C18,-19 9,-11 2,0 Z" fill="#13291e" />
+                        </g>
+
+                        <!-- Шаблон хвойной веточки (средний слой) -->
+                        <g id="pine-sprig-mid">
+                            <path d="M0,0 C-4,-10 -12,-18 -19,-23 C-12,-21 -5,-14 -1,-6 C-3,-17 -7,-27 -11,-34 C-5,-29 0,-18 1,-8 C3,-18 8,-28 14,-33 C10,-25 6,-16 3,-6 C8,-13 15,-19 21,-22 C14,-16 7,-9 2,0 Z" fill="#1e3d2d" />
+                        </g>
+
+                        <!-- Шаблон хвойной веточки (светлый акцент) -->
+                        <g id="pine-sprig-light">
+                            <path d="M0,0 C-3,-8 -9,-15 -14,-19 C-9,-17 -4,-11 -1,-5 C-2,-14 -5,-22 -8,-28 C-4,-23 0,-14 1,-6 C2,-14 6,-22 11,-26 C8,-20 5,-13 2,-5 C6,-10 11,-15 16,-17 C11,-12 5,-7 1,0 Z" fill="#2c5540" />
+                        </g>
+                    </defs>
+
+                    <!-- Тонкая основа венка -->
+                    <circle cx="120" cy="116" r="70" fill="none" stroke="#0f1f17" stroke-width="14" />
+
+                    <!-- Контейнеры для слоёв хвои, ягод и огоньков (заполняются скриптом для идеальной геометрии) -->
+                    <g id="wreath-layer-dark"></g>
+                    <g id="wreath-layer-mid"></g>
+                    <g id="wreath-layer-light"></g>
+                    <g id="wreath-berries"></g>
+                    <g id="wreath-lights"></g>
+
+                    <!-- Аккуратный тёмно-красный бант внизу венка -->
+                    <g transform="translate(120, 184)">
+                        <!-- Хвосты ленты -->
+                        <path d="M-4,4 C-10,18 -18,30 -25,40 L-16,37 L-12,44 C-6,32 -1,20 2,8 Z" fill="url(#ribbonDark)" />
+                        <path d="M4,4 C10,18 18,30 25,40 L16,37 L12,44 C6,32 1,20 -2,8 Z" fill="url(#ribbonDark)" />
+
+                        <!-- Левая петля банта -->
+                        <path d="M-2,0 C-14,-16 -34,-14 -34,1 C-34,14 -14,13 -2,3 Z" fill="url(#ribbonMain)" />
+                        <!-- Правая петля банта -->
+                        <path d="M2,0 C14,-16 34,-14 34,1 C34,14 14,13 2,3 Z" fill="url(#ribbonMain)" />
+                        <!-- Центральный узел -->
+                        <rect x="-7" y="-6" width="14" height="14" rx="5" fill="url(#ribbonMain)" />
+                    </g>
+                </svg>
+            </div>
+
+            <!-- Заголовок -->
+            <h1 class="animate-fade-2 font-editorial text-3xl sm:text-5xl font-medium tracking-wide text-[#f4f1ea] leading-tight mb-9 sm:mb-11">
+                С новым годом, моя Алиночка!❤️
+            </h1>
+
+            <!-- Кнопка продолжить -->
+            <div class="animate-fade-3">
+                <button
+                    id="btn-continue"
+                    type="button"
+                    class="btn-minimal px-9 py-3 text-sm sm:text-base font-light tracking-[0.14em] lowercase cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#e6c785]"
+                >
+                    продолжить
+                </button>
+            </div>
+
+        </section>
+
+        <!-- СТРАНИЦА 2: Галерея воспоминаний -->
+        <section id="page-2" class="page-section page-hidden w-full min-h-screen">
+            <div class="memories-stage">
+
+                <!-- Центральная подпись поверх мягкого тёмного свечения -->
+                <div class="center-caption-glow relative z-20 max-w-md lg:max-w-lg px-6 py-8 sm:px-10 sm:py-10 rounded-2xl flex flex-col items-center text-center">
+                    <div class="mb-4 inline-flex items-center justify-center px-3.5 py-1 rounded-[6px] border border-[#f4f1ea]/15 bg-[#f4f1ea]/[0.04] text-[11px] tracking-[0.26em] text-[#e6c785] font-normal">
+                        2027
+                    </div>
+                    <h2 class="font-editorial text-2xl sm:text-4xl font-medium leading-snug text-[#f4f1ea] tracking-wide mb-6">
+                        Мы провели очень много близких вечеров вместе
+                    </h2>
+                    <div class="flex flex-wrap items-center justify-center gap-3">
+                        <button
+                            id="btn-back"
+                            type="button"
+                            class="btn-minimal px-6 py-2.5 text-xs sm:text-sm font-light tracking-[0.14em] lowercase cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#e6c785]"
+                        >
+                            назад
+                        </button>
+                        <button
+                            id="btn-next-roulette"
+                            type="button"
+                            class="btn-accent px-7 py-2.5 text-xs sm:text-sm font-normal tracking-[0.14em] lowercase cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#e6c785]"
+                        >
+                            дальше
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Разбросанные по всей странице фотографии -->
+                <div class="memories-scatter" aria-label="Наши воспоминания">
+                    <!-- 1. 2739.png (ночные горы) -->
+                    <figure class="memory-card card-1" data-delay="80">
+                        <img
+                            src="2739.png"
+                            alt="Вечер на заснеженной вершине"
+                            class="aspect-[16/9] object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/640x360/18202c/f4f1ea?text=2739.png';"
+                        >
+                    </figure>
+
+                    <!-- 2. 2749.jpg (звонок 9 часов — без обрезки текста) -->
+                    <figure class="memory-card card-2" data-delay="180">
+                        <img
+                            src="2749.jpg"
+                            alt="Звонок 9 часов"
+                            class="w-full h-auto object-contain"
+                            onerror="this.onerror=null;this.src='https://placehold.co/720x160/23252a/f4f1ea?text=2749.jpg';"
+                        >
+                    </figure>
+
+                    <!-- 3. 2744.jpg (портрет) -->
+                    <figure class="memory-card card-3" data-delay="280">
+                        <img
+                            src="2744.jpg"
+                            alt="Фото Алиночки"
+                            class="aspect-[4/3] object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/480x360/2a1e26/f4f1ea?text=2744.jpg';"
+                        >
+                    </figure>
+
+                    <!-- 4. 2746.jpg (бинго тактильность — без обрезки текста) -->
+                    <figure class="memory-card card-4" data-delay="380">
+                        <img
+                            src="2746.jpg"
+                            alt="Тактильность"
+                            class="w-full h-auto object-contain"
+                            onerror="this.onerror=null;this.src='https://placehold.co/360x500/22242a/f4f1ea?text=2746.jpg';"
+                        >
+                    </figure>
+
+                    <!-- 5. 2745.jpg (Roblox) -->
+                    <figure class="memory-card card-5" data-delay="480">
+                        <img
+                            src="2745.jpg"
+                            alt="Игровой вечер"
+                            class="aspect-[3/4] object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/360x480/282118/f4f1ea?text=2745.jpg';"
+                        >
+                    </figure>
+
+                    <!-- 6. 2743.png (снежный склон) -->
+                    <figure class="memory-card card-6" data-delay="580">
+                        <img
+                            src="2743.png"
+                            alt="Восхождение в горах"
+                            class="aspect-[16/9] object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/640x360/1e2736/f4f1ea?text=2743.png';"
+                        >
+                    </figure>
+
+                    <!-- 7. 2751.jpg (два звонка — без обрезки текста) -->
+                    <figure class="memory-card card-7" data-delay="680">
+                        <img
+                            src="2751.jpg"
+                            alt="Звонки 9 часов и 3 часа"
+                            class="w-full h-auto object-contain"
+                            onerror="this.onerror=null;this.src='https://placehold.co/720x260/23252a/f4f1ea?text=2751.jpg';"
+                        >
+                    </figure>
+
+                    <!-- 8. 2747.jpg (Genshin Impact) -->
+                    <figure class="memory-card card-8" data-delay="780">
+                        <img
+                            src="2747.jpg"
+                            alt="Совместный кадр в Genshin Impact"
+                            class="aspect-[16/9] object-cover"
+                            onerror="this.onerror=null;this.src='https://placehold.co/640x360/1b2838/f4f1ea?text=2747.jpg';"
+                        >
+                    </figure>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- СТРАНИЦА 3: Интерактивная рулетка подарков -->
+        <section id="page-3" class="page-section page-hidden w-full min-h-screen flex items-center justify-center">
+            <div class="roulette-stage">
+                <!-- Заголовок -->
+                <h2 class="font-editorial text-2xl sm:text-4xl font-medium tracking-wide text-[#f4f1ea] mb-2">
+                    Новогодняя рулетка
+                </h2>
+
+                <!-- Статусная строка (error) -->
+                <div id="roulette-status" class="status-banner" aria-live="polite"></div>
+
+                <!-- Окно gamble-рулетки -->
+                <div id="roulette-viewport" class="roulette-viewport">
+                    <div id="roulette-pointer" class="roulette-pointer" aria-hidden="true"></div>
+                    <div id="roulette-track" class="roulette-track"></div>
+                </div>
+
+                <!-- Витрина из 4 подарков (скрыта до первого нажатия «забрать») -->
+                <div id="gifts-showcase" class="gifts-showcase hidden" aria-label="Ваши подарки"></div>
+
+                <!-- Область управления и финальной надписи под рулеткой -->
+                <div class="mt-7 min-h-[60px] flex flex-col items-center justify-center gap-3 w-full">
+                    <button
+                        id="btn-spin"
+                        type="button"
+                        class="btn-accent px-9 py-3 text-sm sm:text-base font-normal tracking-[0.14em] lowercase cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#e6c785]"
+                    >
+                        прокрутить
+                    </button>
+
+                    <button
+                        id="btn-claim-1"
+                        type="button"
+                        class="hidden btn-accent px-8 py-3 text-sm sm:text-base font-normal tracking-[0.08em] cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#e6c785]"
+                    >
+                        забрать (25 ⭐)
+                    </button>
+
+                    <button
+                        id="btn-claim-2"
+                        type="button"
+                        class="hidden btn-accent px-10 py-3 text-sm sm:text-base font-normal tracking-[0.14em] lowercase cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#e6c785]"
+                    >
+                        забрать
+                    </button>
+
+                    <div id="final-love-wrap" class="hidden px-2">
+                        <p class="final-love-message">люблю тебя, Алиночка моя сладенькая❤️💋</p>
+                    </div>
+                </div>
+
+                <!-- Нижняя панель навигации -->
+                <div class="mt-7 flex flex-wrap items-center justify-center gap-4">
+                    <button
+                        id="btn-respin"
+                        type="button"
+                        class="hidden btn-minimal px-6 py-2 text-xs sm:text-sm font-light tracking-[0.12em] lowercase cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[#e6c785]"
+                    >
+                        крутить снова
+                    </button>
+                    <button
+                        id="btn-back-to-2"
+                        type="button"
+                        class="text-xs tracking-[0.16em] lowercase text-[#f4f1ea]/55 hover:text-[#e6c785] transition-colors px-4 py-2 cursor-pointer"
+                    >
+                        ← назад
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Полноэкранный лайтбокс для просмотра фотографий и подарков -->
+    <div id="lightbox" class="lightbox-overlay" role="dialog" aria-modal="true" aria-label="Просмотр изображения">
+        <button
+            id="lightbox-close"
+            type="button"
+            aria-label="Закрыть просмотр"
+            class="fixed top-5 right-5 z-50 w-11 h-11 rounded-full border border-[#f4f1ea]/25 bg-[#0c0f12]/70 text-[#f4f1ea] flex items-center justify-center text-xl leading-none hover:border-[#e6c785] hover:text-[#e6c785] transition-colors cursor-pointer"
+        >
+            &times;
+        </button>
+        <img id="lightbox-img" src="" alt="Увеличенное изображение" class="lightbox-image">
+        <div id="lightbox-svg" class="lightbox-svg-wrap hidden"></div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            /* ---------------------------------------------------------
+               1. ПОСТРОЕНИЕ ДЕТАЛЬНОГО SVG-ВЕНКА
+            --------------------------------------------------------- */
+            function buildWreath() {
+                const ns = 'http://www.w3.org/2000/svg';
+                const cx = 120;
+                const cy = 116;
+                const radius = 70;
+
+                const darkLayer = document.getElementById('wreath-layer-dark');
+                const midLayer = document.getElementById('wreath-layer-mid');
+                const lightLayer = document.getElementById('wreath-layer-light');
+                const berriesLayer = document.getElementById('wreath-berries');
+                const lightsLayer = document.getElementById('wreath-lights');
+
+                if (!darkLayer || !midLayer || !lightLayer || !berriesLayer || !lightsLayer) return;
+
+                // Вспомогательная функция добавления веточки по окружности
+                function addSprigs(layer, templateId, count, rOffset, angleOffset, scaleBase) {
+                    for (let i = 0; i < count; i++) {
+                        const deg = (i * 360) / count + angleOffset;
+                        const rad = (deg * Math.PI) / 180;
+                        const x = cx + (radius + rOffset) * Math.cos(rad);
+                        const y = cy + (radius + rOffset) * Math.sin(rad);
+
+                        // Лёгкая естественная вариация угла и масштаба
+                        const rot = deg + 90 + (i % 2 === 0 ? 12 : -10);
+                        const scale = scaleBase + (i % 3) * 0.05;
+
+                        const useEl = document.createElementNS(ns, 'use');
+                        useEl.setAttribute('href', `#${templateId}`);
+                        useEl.setAttribute('transform', `translate(${x.toFixed(1)}, ${y.toFixed(1)}) rotate(${rot.toFixed(1)}) scale(${scale.toFixed(2)})`);
+                        layer.appendChild(useEl);
+                    }
+                }
+
+                // Три слоя хвои для объёма и глубины
+                addSprigs(darkLayer, 'pine-sprig-dark', 28, 3, 0, 0.95);
+                addSprigs(midLayer, 'pine-sprig-mid', 24, -1, 7.5, 0.9);
+                addSprigs(lightLayer, 'pine-sprig-light', 18, -3, 15, 0.82);
+
+                // Небольшие гроздья алых ягод
+                const berryAngles = [20, 58, 125, 165, 210, 252, 295, 338];
+                berryAngles.forEach((deg, idx) => {
+                    const rad = (deg * Math.PI) / 180;
+                    const r = radius + (idx % 2 === 0 ? 4 : -4);
+                    const bx = cx + r * Math.cos(rad);
+                    const by = cy + r * Math.sin(rad);
+
+                    const offsets = [
+                        { dx: 0, dy: 0, size: 3.1 },
+                        { dx: 4.2, dy: -2.2, size: 2.5 },
+                        { dx: -3.4, dy: -3.0, size: 2.4 }
+                    ];
+
+                    offsets.forEach((o) => {
+                        const berry = document.createElementNS(ns, 'circle');
+                        berry.setAttribute('cx', (bx + o.dx).toFixed(1));
+                        berry.setAttribute('cy', (by + o.dy).toFixed(1));
+                        berry.setAttribute('r', o.size);
+                        berry.setAttribute('fill', '#8e1f27');
+                        berriesLayer.appendChild(berry);
+
+                        // Едва заметный блик на ягоде
+                        const highlight = document.createElementNS(ns, 'circle');
+                        highlight.setAttribute('cx', (bx + o.dx - 0.8).toFixed(1));
+                        highlight.setAttribute('cy', (by + o.dy - 0.8).toFixed(1));
+                        highlight.setAttribute('r', (o.size * 0.3).toFixed(1));
+                        highlight.setAttribute('fill', '#c94c56');
+                        highlight.setAttribute('opacity', '0.75');
+                        berriesLayer.appendChild(highlight);
+                    });
+                });
+
+                // Тёплые золотые огоньки с мягким свечением
+                const lightAngles = [5, 42, 138, 182, 228, 270, 315];
+                const delayClasses = [
+                    '',
+                    'wreath-light-delay-1',
+                    'wreath-light-delay-2',
+                    'wreath-light-delay-3',
+                    'wreath-light-delay-4'
+                ];
+
+                lightAngles.forEach((deg, idx) => {
+                    const rad = (deg * Math.PI) / 180;
+                    const r = radius + (idx % 2 === 0 ? -5 : 6);
+                    const lx = cx + r * Math.cos(rad);
+                    const ly = cy + r * Math.sin(rad);
+
+                    const group = document.createElementNS(ns, 'g');
+                    group.setAttribute('class', `wreath-light ${delayClasses[idx % delayClasses.length]}`);
+
+                    // Ореол свечения
+                    const halo = document.createElementNS(ns, 'circle');
+                    halo.setAttribute('cx', lx.toFixed(1));
+                    halo.setAttribute('cy', ly.toFixed(1));
+                    halo.setAttribute('r', '7.5');
+                    halo.setAttribute('fill', 'url(#goldGlow)');
+                    group.appendChild(halo);
+
+                    // Сердцевина огонька
+                    const core = document.createElementNS(ns, 'circle');
+                    core.setAttribute('cx', lx.toFixed(1));
+                    core.setAttribute('cy', ly.toFixed(1));
+                    core.setAttribute('r', '2.1');
+                    core.setAttribute('fill', '#fff4d4');
+                    group.appendChild(core);
+
+                    lightsLayer.appendChild(group);
+                });
+            }
+
+            /* ---------------------------------------------------------
+               2. АНИМАЦИЯ ПАДАЮЩЕГО СНЕГА (HTML5 CANVAS)
+            --------------------------------------------------------- */
+            function initSnow() {
+                const canvas = document.getElementById('snow-canvas');
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                let width = window.innerWidth;
+                let height = window.innerHeight;
+                let snowflakes = [];
+
+                function resize() {
+                    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    width = window.innerWidth;
+                    height = window.innerHeight;
+                    canvas.width = width * dpr;
+                    canvas.height = height * dpr;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+                    // Подстраиваем количество снежинок под размер экрана
+                    const targetCount = Math.min(Math.max(Math.floor((width * height) / 16000), 38), 110);
+                    if (snowflakes.length === 0) {
+                        for (let i = 0; i < targetCount; i++) {
+                            snowflakes.push(createFlake(true));
+                        }
+                    } else if (snowflakes.length < targetCount) {
+                        while (snowflakes.length < targetCount) {
+                            snowflakes.push(createFlake(true));
+                        }
+                    } else if (snowflakes.length > targetCount) {
+                        snowflakes = snowflakes.slice(0, targetCount);
+                    }
+                }
+
+                function createFlake(randomY) {
+                    const radius = Math.random() * 2.1 + 0.6;
+                    return {
+                        x: Math.random() * width,
+                        y: randomY ? Math.random() * height : -10,
+                        r: radius,
+                        speedY: 0.25 + radius * 0.22 + Math.random() * 0.25,
+                        driftAmplitude: 0.2 + Math.random() * 0.5,
+                        driftPhase: Math.random() * Math.PI * 2,
+                        driftSpeed: 0.004 + Math.random() * 0.008,
+                        opacity: 0.16 + (radius / 2.7) * 0.42
+                    };
+                }
+
+                function animate() {
+                    ctx.clearRect(0, 0, width, height);
+
+                    for (let i = 0; i < snowflakes.length; i++) {
+                        const f = snowflakes[i];
+                        f.y += f.speedY;
+                        f.driftPhase += f.driftSpeed;
+                        f.x += Math.sin(f.driftPhase) * f.driftAmplitude;
+
+                        if (f.y > height + 10) {
+                            snowflakes[i] = createFlake(false);
+                        } else if (f.x > width + 10) {
+                            f.x = -10;
+                        } else if (f.x < -10) {
+                            f.x = width + 10;
+                        }
+
+                        ctx.beginPath();
+                        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(244, 241, 234, ${f.opacity.toFixed(3)})`;
+                        ctx.fill();
+                    }
+
+                    requestAnimationFrame(animate);
+                }
+
+                window.addEventListener('resize', resize);
+                resize();
+                animate();
+            }
+
+            /* ---------------------------------------------------------
+               3. ПЛАВНОЕ ПЕРЕКЛЮЧЕНИЕ МЕЖДУ СТРАНИЦАМИ И АНИМАЦИЯ КАРТОЧЕК
+            --------------------------------------------------------- */
+            function initNavigation() {
+                const page1 = document.getElementById('page-1');
+                const page2 = document.getElementById('page-2');
+                const page3 = document.getElementById('page-3');
+                const btnContinue = document.getElementById('btn-continue');
+                const btnBack = document.getElementById('btn-back');
+                const btnNextRoulette = document.getElementById('btn-next-roulette');
+                const btnBackTo2 = document.getElementById('btn-back-to-2');
+                const cards = document.querySelectorAll('#page-2 .memory-card');
+
+                if (!page1 || !page2 || !page3 || !btnContinue || !btnBack) return;
+
+                let isTransitioning = false;
+                let revealTimers = [];
+
+                function clearRevealTimers() {
+                    revealTimers.forEach((id) => clearTimeout(id));
+                    revealTimers = [];
+                }
+
+                function revealCards() {
+                    clearRevealTimers();
+                    cards.forEach((card) => {
+                        card.classList.remove('is-revealed');
+                        const delay = parseInt(card.getAttribute('data-delay') || '0', 10);
+                        const timerId = setTimeout(() => {
+                            card.classList.add('is-revealed');
+                        }, delay);
+                        revealTimers.push(timerId);
+                    });
+                }
+
+                function hideCards() {
+                    clearRevealTimers();
+                    cards.forEach((card) => card.classList.remove('is-revealed'));
+                }
+
+                function switchPage(fromPage, toPage, options = {}) {
+                    if (isTransitioning) return;
+                    isTransitioning = true;
+
+                    fromPage.classList.remove('page-visible');
+                    fromPage.classList.add('page-hidden');
+
+                    if (!options.enteringGallery) {
+                        hideCards();
+                    }
+
+                    setTimeout(() => {
+                        window.scrollTo({ top: 0, behavior: 'instant' });
+                        toPage.classList.remove('page-hidden');
+                        toPage.classList.add('page-visible');
+                        if (options.enteringGallery) {
+                            revealCards();
+                        }
+                        if (options.enteringRoulette && typeof window.refreshRouletteLayout === 'function') {
+                            window.refreshRouletteLayout();
+                        }
+                        isTransitioning = false;
+                    }, 360);
+                }
+
+                btnContinue.addEventListener('click', () => switchPage(page1, page2, { enteringGallery: true }));
+                btnBack.addEventListener('click', () => switchPage(page2, page1));
+                if (btnNextRoulette) {
+                    btnNextRoulette.addEventListener('click', () => switchPage(page2, page3, { enteringRoulette: true }));
+                }
+                if (btnBackTo2) {
+                    btnBackTo2.addEventListener('click', () => switchPage(page3, page2, { enteringGallery: true }));
+                }
+            }
+
+            /* ---------------------------------------------------------
+               4. ПОЛНОЭКРАННЫЙ ПРОСМОТР (ЛАЙТБОКС)
+            --------------------------------------------------------- */
+            function initLightbox() {
+                const lightbox = document.getElementById('lightbox');
+                const lightboxImg = document.getElementById('lightbox-img');
+                const lightboxSvg = document.getElementById('lightbox-svg');
+                const lightboxClose = document.getElementById('lightbox-close');
+                const cards = document.querySelectorAll('#page-2 .memory-card');
+
+                if (!lightbox || !lightboxImg || !lightboxSvg || !lightboxClose) return;
+
+                function openLightbox(src, alt) {
+                    lightboxSvg.classList.add('hidden');
+                    lightboxSvg.innerHTML = '';
+                    lightboxImg.classList.remove('hidden');
+                    lightboxImg.src = src;
+                    lightboxImg.alt = alt || 'Просмотр воспоминания';
+                    lightbox.classList.add('is-open');
+                    document.body.style.overflow = 'hidden';
+                }
+
+                window.openGiftLightbox = function (mediaHtml, label) {
+                    lightboxImg.classList.add('hidden');
+                    lightboxImg.src = '';
+                    lightboxSvg.innerHTML = `
+                        <div class="lightbox-gift-frame">${mediaHtml}</div>
+                        <div class="lightbox-svg-caption">${label || ''}</div>
+                    `;
+                    lightboxSvg.classList.remove('hidden');
+                    lightbox.classList.add('is-open');
+                    document.body.style.overflow = 'hidden';
+                };
+
+                function closeLightbox() {
+                    lightbox.classList.remove('is-open');
+                    document.body.style.overflow = '';
+                }
+
+                cards.forEach((card) => {
+                    card.addEventListener('click', () => {
+                        const img = card.querySelector('img');
+                        if (img) {
+                            openLightbox(img.currentSrc || img.src, img.alt);
+                        }
+                    });
+                });
+
+                lightboxClose.addEventListener('click', closeLightbox);
+
+                lightbox.addEventListener('click', (e) => {
+                    if (e.target === lightbox) {
+                        closeLightbox();
+                    }
+                });
+
+                window.addEventListener('keydown', (e) => {
+                    if (e.key === 'Escape' && lightbox.classList.contains('is-open')) {
+                        closeLightbox();
+                    }
+                });
+            }
+
+            /* ---------------------------------------------------------
+               5. ИНТЕРАКТИВНАЯ РУЛЕТКА ПОДАРКОВ (СТРАНИЦА 3)
+            --------------------------------------------------------- */
+            function initRoulette() {
+                const viewport = document.getElementById('roulette-viewport');
+                const track = document.getElementById('roulette-track');
+                const statusEl = document.getElementById('roulette-status');
+                const showcaseEl = document.getElementById('gifts-showcase');
+                const btnSpin = document.getElementById('btn-spin');
+                const btnClaim1 = document.getElementById('btn-claim-1');
+                const btnClaim2 = document.getElementById('btn-claim-2');
+                const btnRespin = document.getElementById('btn-respin');
+                const finalLoveWrap = document.getElementById('final-love-wrap');
+                const celebrationLayer = document.getElementById('celebration-layer');
+
+                if (!viewport || !track || !statusEl || !showcaseEl || !btnSpin || !btnClaim1 || !btnClaim2 || !btnRespin || !finalLoveWrap) return;
+
+                // Звуковой движок на Web Audio API
+                let audioCtx = null;
+                function ensureAudio() {
+                    try {
+                        if (!audioCtx) {
+                            const Ctx = window.AudioContext || window.webkitAudioContext;
+                            if (Ctx) audioCtx = new Ctx();
+                        }
+                        if (audioCtx && audioCtx.state === 'suspended') {
+                            audioCtx.resume();
+                        }
+                    } catch (e) {}
+                }
+
+                function playTick() {
+                    if (!audioCtx) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(520 + Math.random() * 60, now);
+                        osc.frequency.exponentialRampToValueAtTime(160, now + 0.032);
+                        gain.gain.setValueAtTime(0.055, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.04);
+                    } catch (e) {}
+                }
+
+                function playErrorSound() {
+                    if (!audioCtx) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        [190, 145].forEach((freq, idx) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'sawtooth';
+                            const t = now + idx * 0.13;
+                            osc.frequency.setValueAtTime(freq, t);
+                            osc.frequency.linearRampToValueAtTime(freq * 0.82, t + 0.12);
+                            gain.gain.setValueAtTime(0.055, t);
+                            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(t);
+                            osc.stop(t + 0.14);
+                        });
+                    } catch (e) {}
+                }
+
+                function playChime(step) {
+                    if (!audioCtx) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        const notes = [523.25, 659.25, 783.99, 1046.5];
+                        const freq = notes[step % notes.length];
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(0.075, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.58);
+                    } catch (e) {}
+                }
+
+                function playFestiveChord() {
+                    if (!audioCtx) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        // Тёплый мажорный аккорд Cmaj9
+                        const chord = [261.63, 329.63, 392.0, 493.88, 587.33];
+                        chord.forEach((freq, i) => {
+                            const osc = audioCtx.createOscillator();
+                            const gain = audioCtx.createGain();
+                            osc.type = 'sine';
+                            const t = now + i * 0.055;
+                            osc.frequency.setValueAtTime(freq, t);
+                            gain.gain.setValueAtTime(0.001, t);
+                            gain.gain.linearRampToValueAtTime(0.06, t + 0.04);
+                            gain.gain.exponentialRampToValueAtTime(0.0008, t + 1.45);
+                            osc.connect(gain);
+                            gain.connect(audioCtx.destination);
+                            osc.start(t);
+                            osc.stop(t + 1.5);
+                        });
+                    } catch (e) {}
+                }
+
+                // Авторская векторная SVG-иллюстрация Stardew Valley (Steam)
+                function getStardewSteamSVG() {
+                    return `
+                        <svg viewBox="0 0 220 220" role="img" aria-label="Stardew Valley Steam">
+                            <defs>
+                                <linearGradient id="svSteamBg" x1="0%" y1="0%" x2="100%" y2="100%">
+                                    <stop offset="0%" stop-color="#1b2838"/>
+                                    <stop offset="100%" stop-color="#0e1621"/>
+                                </linearGradient>
+                                <linearGradient id="svSteamDisc" x1="0%" y1="0%" x2="0%" y2="100%">
+                                    <stop offset="0%" stop-color="#2a475e"/>
+                                    <stop offset="100%" stop-color="#172434"/>
+                                </linearGradient>
+                            </defs>
+
+                            <rect width="220" height="220" fill="url(#svSteamBg)"/>
+
+                            <!-- Пиксельные звёздные искорки на фоне -->
+                            <g fill="#f6d57a" opacity="0.85">
+                                <rect x="28" y="34" width="4" height="4"/>
+                                <rect x="24" y="38" width="12" height="4"/>
+                                <rect x="28" y="42" width="4" height="4"/>
+
+                                <rect x="182" y="42" width="4" height="4"/>
+                                <rect x="178" y="46" width="12" height="4"/>
+                                <rect x="182" y="50" width="4" height="4"/>
+
+                                <rect x="186" y="138" width="4" height="4" fill="#93c5fd"/>
+                                <rect x="34" y="156" width="4" height="4" fill="#93c5fd"/>
+                                <rect x="108" y="22" width="4" height="4"/>
+                            </g>
+
+                            <!-- Крупный узнаваемый значок Steam в центре -->
+                            <g transform="translate(110, 102)">
+                                <circle cx="0" cy="0" r="60" fill="url(#svSteamDisc)" stroke="#66c0f4" stroke-width="2.4" opacity="0.96"/>
+                                <!-- Нижний рычаг из края круга -->
+                                <line x1="-54" y1="22" x2="-15" y2="33" stroke="#e5f1fb" stroke-width="14" stroke-linecap="round"/>
+                                <!-- Диагональный поршень -->
+                                <line x1="-15" y1="33" x2="21" y2="-16" stroke="#e5f1fb" stroke-width="12" stroke-linecap="round"/>
+                                <!-- Верхний крупный шарнир Steam -->
+                                <circle cx="21" cy="-16" r="20" fill="#e5f1fb"/>
+                                <circle cx="21" cy="-16" r="12.5" fill="#1b2838"/>
+                                <circle cx="21" cy="-16" r="7.5" fill="#e5f1fb"/>
+                                <!-- Нижний шарнир Steam -->
+                                <circle cx="-15" cy="33" r="13" fill="#e5f1fb"/>
+                                <circle cx="-15" cy="33" r="7.5" fill="#1b2838"/>
+                            </g>
+
+                            <!-- Милый пиксельный зелёный Джунимо (Stardew Valley) справа внизу -->
+                            <g transform="translate(148, 140)" shape-rendering="crispEdges">
+                                <!-- Веточка сверху -->
+                                <rect x="16" y="0" width="4" height="8" fill="#5a3825"/>
+                                <rect x="20" y="2" width="6" height="4" fill="#86efac"/>
+                                <!-- Тело Джунимо -->
+                                <rect x="8" y="8" width="20" height="4" fill="#4ade80"/>
+                                <rect x="4" y="12" width="28" height="20" fill="#4ade80"/>
+                                <rect x="8" y="32" width="20" height="4" fill="#22c55e"/>
+                                <!-- Блик -->
+                                <rect x="8" y="14" width="6" height="4" fill="#bbf7d0"/>
+                                <!-- Глазки -->
+                                <rect x="11" y="20" width="3" height="4" fill="#0f172a"/>
+                                <rect x="22" y="20" width="3" height="4" fill="#0f172a"/>
+                                <!-- Ручки и ножки -->
+                                <rect x="0" y="20" width="4" height="4" fill="#22c55e"/>
+                                <rect x="32" y="20" width="4" height="4" fill="#22c55e"/>
+                                <rect x="10" y="36" width="4" height="4" fill="#16a34a"/>
+                                <rect x="22" y="36" width="4" height="4" fill="#16a34a"/>
+                            </g>
+
+                            <!-- Пиксельная золотая звёздочка-стардpоп слева внизу -->
+                            <g transform="translate(30, 148)" shape-rendering="crispEdges">
+                                <rect x="12" y="0" width="4" height="4" fill="#fde047"/>
+                                <rect x="8" y="4" width="12" height="4" fill="#facc15"/>
+                                <rect x="0" y="8" width="28" height="4" fill="#fde047"/>
+                                <rect x="4" y="12" width="20" height="4" fill="#eab308"/>
+                                <rect x="8" y="16" width="12" height="4" fill="#facc15"/>
+                                <rect x="4" y="20" width="6" height="4" fill="#eab308"/>
+                                <rect x="18" y="20" width="6" height="4" fill="#eab308"/>
+                                <rect x="12" y="8" width="4" height="4" fill="#fffbeb"/>
+                            </g>
+                        </svg>
+                    `;
+                }
+
+                // 4 финальных подарка
+                const finalGifts = [
+                    {
+                        id: 'moon',
+                        title: 'Благословение луны',
+                        subtitle: 'Genshin Impact',
+                        html: `<div class="crop-box crop-moon"><img src="2754.jpg" alt="Благословение луны" onerror="this.onerror=null;this.src='https://placehold.co/320x320/141923/f4f1ea?text=Moon';"></div>`
+                    },
+                    {
+                        id: 'ring',
+                        title: 'Кольцо',
+                        subtitle: 'Подарок',
+                        html: `<div class="crop-box crop-ring"><img src="2762.jpg" alt="Кольцо" onerror="this.onerror=null;this.src='https://placehold.co/320x320/141414/f4f1ea?text=Ring';"></div>`
+                    },
+                    {
+                        id: 'hellokitty',
+                        title: 'Рамка Hello Kitty',
+                        subtitle: 'Discord',
+                        html: `<div class="crop-box crop-hellokitty"><img src="2759.jpg" alt="Рамка Hello Kitty" onerror="this.onerror=null;this.src='https://placehold.co/320x320/090a0e/f4f1ea?text=Hello+Kitty';"></div>`
+                    },
+                    {
+                        id: 'stardew',
+                        title: 'Stardew Valley',
+                        subtitle: 'Steam',
+                        html: `<div class="crop-box crop-stardew">${getStardewSteamSVG()}</div>`
+                    }
+                ];
+
+                // Обычные дешёвые подарки в ленте рулетки (без ценников и водяных знаков)
+                function renderCheapCardContent(type) {
+                    if (type === 'bear') {
+                        return `<div class="crop-box crop-bear"><img src="2757.jpg" alt="Мишка" onerror="this.onerror=null;this.src='https://placehold.co/220x220/1b222c/f4f1ea?text=Bear';"></div>`;
+                    }
+                    if (type === 'heart') {
+                        return `<div class="crop-box crop-heart"><img src="2757.jpg" alt="Сердечко" onerror="this.onerror=null;this.src='https://placehold.co/220x220/1b222c/f4f1ea?text=Heart';"></div>`;
+                    }
+                    return `<span class="roulette-emoji" aria-hidden="true">${type}</span>`;
+                }
+
+                const cheapPool = ['heart', '🌹', '🎁', 'bear', '🎂', '🍭', '💐'];
+                const TOTAL_ITEMS = 54;
+                const WIN_INDEX = 44; // Гарантированная остановка на мишке
+                let state = 'idle'; // idle | spinning | landed | revealing | readyToClaim | celebrated
+                let currentTranslateX = 0;
+                let spinRaf = null;
+                let sequenceTimers = [];
+                let celebrationInterval = null;
+
+                function clearAllTimers() {
+                    sequenceTimers.forEach((id) => clearTimeout(id));
+                    sequenceTimers = [];
+                    if (spinRaf) {
+                        cancelAnimationFrame(spinRaf);
+                        spinRaf = null;
+                    }
+                    if (celebrationInterval) {
+                        clearInterval(celebrationInterval);
+                        celebrationInterval = null;
+                    }
+                    if (celebrationLayer) {
+                        celebrationLayer.innerHTML = '';
+                    }
+                }
+
+                function spawnFloatingParticle() {
+                    if (!celebrationLayer) return;
+                    const el = document.createElement('span');
+                    el.className = 'floating-particle';
+                    const symbols = ['❤️', '✨', '💛', '💋', '✨'];
+                    el.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                    el.style.left = `${(Math.random() * 94 + 3).toFixed(1)}vw`;
+                    el.style.fontSize = `${(Math.random() * 12 + 13).toFixed(0)}px`;
+                    el.style.setProperty('--drift', `${(Math.random() * 80 - 40).toFixed(0)}px`);
+                    const dur = Math.random() * 3.5 + 5.5;
+                    el.style.setProperty('--dur', `${dur.toFixed(2)}s`);
+                    celebrationLayer.appendChild(el);
+                    setTimeout(() => {
+                        el.remove();
+                    }, dur * 1000 + 100);
+                }
+
+                function startCelebrationParticles() {
+                    for (let i = 0; i < 12; i++) {
+                        sequenceTimers.push(setTimeout(spawnFloatingParticle, i * 140));
+                    }
+                    celebrationInterval = setInterval(spawnFloatingParticle, 520);
+                }
+
+                function getMetrics() {
+                    const firstCard = track.querySelector('.roulette-card');
+                    const cardW = firstCard ? firstCard.getBoundingClientRect().width : 140;
+                    const styles = window.getComputedStyle(track);
+                    const gap = parseFloat(styles.columnGap || styles.gap || '12') || 12;
+                    const vpW = viewport.getBoundingClientRect().width;
+                    return { cardW, gap, step: cardW + gap, vpW };
+                }
+
+                function getTranslateForIndex(index) {
+                    const { cardW, step, vpW } = getMetrics();
+                    return vpW / 2 - (index * step + cardW / 2);
+                }
+
+                function setTrackX(x) {
+                    currentTranslateX = x;
+                    track.style.transform = `translate3d(${x.toFixed(2)}px, 0, 0)`;
+                }
+
+                function buildStrip() {
+                    clearAllTimers();
+                    state = 'idle';
+                    track.innerHTML = '';
+                    showcaseEl.innerHTML = '';
+                    showcaseEl.classList.add('hidden');
+                    viewport.classList.remove('hidden', 'is-glitching');
+                    statusEl.innerHTML = '';
+                    statusEl.style.opacity = '1';
+
+                    btnSpin.classList.remove('hidden');
+                    btnSpin.disabled = false;
+                    btnClaim1.classList.add('hidden');
+                    btnClaim1.disabled = false;
+                    btnClaim2.classList.add('hidden');
+                    btnClaim2.disabled = false;
+                    btnRespin.classList.add('hidden');
+                    finalLoveWrap.classList.add('hidden');
+
+                    for (let i = 0; i < TOTAL_ITEMS; i++) {
+                        let type;
+                        if (i === WIN_INDEX) {
+                            type = 'bear';
+                        } else if (i === WIN_INDEX - 1) {
+                            type = 'heart';
+                        } else if (i === WIN_INDEX + 1) {
+                            type = '🌹';
+                        } else {
+                            type = cheapPool[(i * 5 + 2) % cheapPool.length];
+                        }
+
+                        const card = document.createElement('div');
+                        card.className = 'roulette-card';
+                        card.dataset.index = String(i);
+                        card.innerHTML = renderCheapCardContent(type);
+                        track.appendChild(card);
+                    }
+
+                    setTrackX(getTranslateForIndex(2));
+                }
+
+                function startSpin() {
+                    if (state !== 'idle') return;
+                    ensureAudio();
+                    state = 'spinning';
+                    btnSpin.disabled = true;
+                    btnSpin.classList.add('hidden');
+                    statusEl.innerHTML = '';
+
+                    const startX = currentTranslateX;
+                    const targetX = getTranslateForIndex(WIN_INDEX);
+                    const duration = 4800;
+                    const startTime = performance.now();
+                    const { step, cardW, vpW } = getMetrics();
+                    let lastTickIndex = -1;
+
+                    function easeOutCurve(t) {
+                        return 1 - Math.pow(1 - t, 3.8);
+                    }
+
+                    function frame(now) {
+                        const elapsed = now - startTime;
+                        const progress = Math.min(elapsed / duration, 1);
+                        const eased = easeOutCurve(progress);
+                        const x = startX + (targetX - startX) * eased;
+                        setTrackX(x);
+
+                        const centerPos = vpW / 2 - x;
+                        const currentIndex = Math.floor((centerPos - cardW / 2) / step + 0.5);
+                        if (currentIndex !== lastTickIndex && progress < 0.995) {
+                            lastTickIndex = currentIndex;
+                            playTick();
+                        }
+
+                        if (progress < 1) {
+                            spinRaf = requestAnimationFrame(frame);
+                        } else {
+                            setTrackX(targetX);
+                            onSpinLanded();
+                        }
+                    }
+
+                    spinRaf = requestAnimationFrame(frame);
+                }
+
+                function onSpinLanded() {
+                    state = 'landed';
+                    const winCard = track.querySelector(`.roulette-card[data-index="${WIN_INDEX}"]`);
+                    if (winCard) {
+                        winCard.classList.add('is-winner');
+                    }
+                    btnClaim1.disabled = false;
+                    btnClaim1.classList.remove('hidden');
+                }
+
+                // Первое нажатие «забрать (25 ⭐)» -> глитч, error, витрина из 4 подарков
+                function handleFirstClaim() {
+                    if (state !== 'landed') return;
+                    ensureAudio();
+                    state = 'revealing';
+                    btnClaim1.disabled = true;
+                    btnClaim1.classList.add('hidden');
+
+                    playErrorSound();
+                    viewport.classList.add('is-glitching');
+                    statusEl.style.opacity = '1';
+                    statusEl.innerHTML = `<span class="status-error">error</span>`;
+
+                    // После глитча перестраиваем окно в витрину из 4 карточек
+                    sequenceTimers.push(setTimeout(() => {
+                        viewport.classList.remove('is-glitching');
+                        viewport.classList.add('hidden');
+
+                        showcaseEl.innerHTML = '';
+                        finalGifts.forEach((gift, idx) => {
+                            const card = document.createElement('div');
+                            card.className = 'gift-showcase-card';
+                            card.dataset.giftIndex = String(idx);
+                            card.innerHTML = `
+                                ${gift.html}
+                                <div class="gift-card-title">${gift.title}</div>
+                                <div class="gift-card-sub">${gift.subtitle}</div>
+                            `;
+                            card.addEventListener('click', () => {
+                                if (typeof window.openGiftLightbox === 'function') {
+                                    window.openGiftLightbox(gift.html, `${gift.title} (${gift.subtitle})`);
+                                }
+                            });
+                            showcaseEl.appendChild(card);
+                        });
+                        showcaseEl.classList.remove('hidden');
+
+                        // Поочерёдное открытие 4 подарков с интервалом ~650мс
+                        const cards = showcaseEl.querySelectorAll('.gift-showcase-card');
+                        cards.forEach((card, idx) => {
+                            sequenceTimers.push(setTimeout(() => {
+                                playChime(idx);
+                                card.classList.add('is-revealed');
+                            }, 180 + idx * 650));
+                        });
+
+                        // После появления всех 4 подарков убираем error и показываем вторую кнопку «забрать»
+                        sequenceTimers.push(setTimeout(() => {
+                            statusEl.style.opacity = '0';
+                            setTimeout(() => {
+                                statusEl.innerHTML = '';
+                                statusEl.style.opacity = '1';
+                            }, 350);
+                            state = 'readyToClaim';
+                            btnClaim2.disabled = false;
+                            btnClaim2.classList.remove('hidden');
+                        }, 180 + finalGifts.length * 650 + 200));
+                    }, 520));
+                }
+
+                // Второе нажатие «забрать» -> финал с поздравлением и сердечками
+                function handleSecondClaim() {
+                    if (state !== 'readyToClaim') return;
+                    ensureAudio();
+                    state = 'celebrated';
+                    btnClaim2.disabled = true;
+                    btnClaim2.classList.add('hidden');
+
+                    playFestiveChord();
+                    startCelebrationParticles();
+
+                    showcaseEl.querySelectorAll('.gift-showcase-card').forEach((card) => {
+                        card.classList.add('is-celebrating');
+                    });
+
+                    finalLoveWrap.classList.remove('hidden');
+                    btnRespin.classList.remove('hidden');
+                }
+
+                window.refreshRouletteLayout = function () {
+                    if (state === 'idle') {
+                        setTrackX(getTranslateForIndex(2));
+                    } else if (state === 'landed') {
+                        setTrackX(getTranslateForIndex(WIN_INDEX));
+                    }
+                };
+
+                window.addEventListener('resize', () => {
+                    if (typeof window.refreshRouletteLayout === 'function') {
+                        window.refreshRouletteLayout();
+                    }
+                });
+
+                btnSpin.addEventListener('click', startSpin);
+                btnClaim1.addEventListener('click', handleFirstClaim);
+                btnClaim2.addEventListener('click', handleSecondClaim);
+                btnRespin.addEventListener('click', buildStrip);
+
+                buildStrip();
+            }
+
+            /* Запуск после загрузки страницы */
+            window.addEventListener('load', () => {
+                try {
+                    buildWreath();
+                    initSnow();
+                    initNavigation();
+                    initLightbox();
+                    initRoulette();
+                } catch (err) {
+                    console.error('Ошибка инициализации:', err);
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
